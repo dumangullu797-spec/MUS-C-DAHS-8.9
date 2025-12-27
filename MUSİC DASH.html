@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>MUSIC DASH - Ultimate Music Theme</title>
+    <style>
+        body { margin: 0; background: #0b0b1a; color: white; font-family: 'Arial Black', sans-serif; overflow: hidden; user-select: none; cursor: none; }
+        #game-container { 
+            position: relative; width: 100vw; height: 100vh; 
+            background: linear-gradient(135deg, #0b0b1a 0%, #1a0a2a 50%, #050510 100%);
+            background-image: radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.05) 0%, transparent 40%),
+                              radial-gradient(circle at 80% 70%, rgba(255, 0, 85, 0.05) 0%, transparent 40%);
+            overflow: hidden; display: none; 
+        }
+        #ui { position: absolute; top: 80px; left: 20px; z-index: 1000; pointer-events: none; display: none; }
+        .score { font-size: 40px; color: #00ffff; text-shadow: 0 0 20px #00ffff; font-style: italic; }
+        .health-bar { width: 300px; height: 15px; background: #222; border: 2px solid #fff; margin-top: 10px; box-shadow: 0 0 15px #ff0055; border-radius: 20px; overflow: hidden; }
+        #health-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff0055, #ff00aa); transition: 0.1s; }
+        .circle { position: absolute; width: 65px; height: 65px; background: rgba(255, 255, 255, 0.05); border: 3px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); display: flex; justify-content: center; align-items: center; z-index: 10; font-size: 26px; color: white; box-shadow: inset 0 0 15px rgba(255,255,255,0.2); }
+        .approach-circle { position: absolute; width: 150px; height: 150px; border: 2px solid #00ffff; border-radius: 50%; pointer-events: none; }
+        .slider-track { position: absolute; height: 12px; background: rgba(0, 255, 255, 0.2); transform-origin: left center; z-index: 4; pointer-events: none; border-radius: 10px; border: 1px solid #00ffff; }
+        .slider-end { position: absolute; width: 45px; height: 45px; border: 2px dashed #fff; border-radius: 50%; transform: translate(-50%, -50%); z-index: 4; background: rgba(0, 255, 255, 0.1); }
+        #trail-canvas { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 998; }
+        #custom-cursor { position: fixed; width: 14px; height: 14px; background: white; border-radius: 50%; pointer-events: none; z-index: 20000; transform: translate(-50%, -50%); box-shadow: 0 0 15px #00ffff; border: 2px solid #00ffff; }
+        #round-notif { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 100px; color: #ff0055; text-shadow: 0 0 40px #ff0055; display: none; z-index: 1500; font-style: italic; }
+        
+        #currency-area { position: absolute; top: 20px; left: 20px; z-index: 2500; display: flex; gap: 10px; }
+        .curr-box { font-size: 22px; color: #ffd700; text-shadow: 0 0 10px #ffd700; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 10px; border: 1px solid #ffd700; }
+        
+        #rank-card { position: absolute; top: 20px; right: 20px; text-align: right; background: rgba(0,0,0,0.6); padding: 10px 20px; border-radius: 10px; border: 1px solid #00ffff; z-index: 2500; }
+        #main-menu { position: absolute; width: 100vw; height: 100vh; background: radial-gradient(circle, #1a0a2a, #050505); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2000; }
+        .menu-title { font-size: 110px; color: #00ffff; text-shadow: 0 0 40px #00ffff, 0 0 80px #ff0055; margin-bottom: 20px; letter-spacing: 5px; }
+        .m-btn { width: 280px; padding: 15px; background: rgba(255, 0, 85, 0.1); border: 2px solid #ff0055; color: white; font-size: 22px; cursor: none; transition: 0.3s; text-align: center; border-radius: 50px; margin-bottom: 15px; }
+        .m-btn:hover { background: #ff0055; transform: scale(1.05); box-shadow: 0 0 30px #ff0055; }
+        
+        #vs-bar-container { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: 40%; height: 30px; background: #ff0000; border: 3px solid #fff; z-index: 1200; display: none; overflow: hidden; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        #vs-bar-blue { height: 100%; background: #00aaff; width: 50%; transition: 0.4s ease-out; border-right: 4px solid white; box-shadow: inset 0 0 20px rgba(255,255,255,0.5); }
+
+        #global-chat { position: absolute; left: 20px; bottom: 20px; width: 320px; height: 350px; background: rgba(0,0,0,0.85); border: 2px solid #ff0055; border-radius: 15px; display: flex; flex-direction: column; z-index: 2100; overflow: hidden; box-shadow: 0 0 20px rgba(255,0,85,0.3); }
+        #chat-messages { flex: 1; overflow-y: scroll; padding: 10px; font-size: 13px; scroll-behavior: smooth; }
+        .chat-line { margin-bottom: 8px; border-bottom: 1px solid #222; padding-bottom: 4px; line-height: 1.4; }
+        .chat-bot-name { color: #00ffff; font-weight: bold; }
+        .chat-mention { color: #ff0055; font-weight: bold; }
+        #chat-input-area { display: flex; padding: 10px; background: #111; gap: 5px; }
+        #chat-input { flex: 1; background: #000; border: 1px solid #444; color: #fff; border-radius: 5px; padding: 5px; outline: none; font-family: sans-serif; }
+        
+        #missions-panel, #settings-panel, #market-panel, #inventory-panel, #bp-panel, #song-select-panel, #game-over-panel, #register-panel { 
+            position: absolute; background: rgba(10, 10, 30, 0.95); border: 2px solid #00ffff; 
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2); transition: 0.5s; z-index: 2300; padding: 25px; border-radius: 20px;
+        }
+        #missions-panel, #inventory-panel, #bp-panel { width: 400px; left: -500px; top: 50px; bottom: 50px; overflow-y: auto; }
+        #market-panel { width: 480px; right: -550px; top: 50px; bottom: 50px; border-color: #ffd700; overflow-y: auto; }
+        #settings-panel, #song-select-panel { width: 320px; right: -400px; top: 100px; }
+        #game-over-panel, #register-panel { width: 500px; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; text-align: center; z-index: 10000; }
+        
+        .active-panel { left: 20px !important; }
+        .active-panel-right { right: 20px !important; }
+
+        .bp-item { background: rgba(255, 255, 255, 0.05); padding: 10px; margin-bottom: 5px; border: 1px solid #444; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
+        .bp-locked { opacity: 0.5; grayscale: 100%; }
+        .bp-claimed { border-color: #00ff00; }
+
+        #crate-overlay { position: absolute; width: 100vw; height: 100vh; background: rgba(0,0,0,0.95); z-index: 6000; display: none; align-items: center; justify-content: center; flex-direction: column; overflow-y: auto; }
+        .case-wrapper { width: 800px; height: 120px; background: #111; border: 2px solid #fff; position: relative; overflow: hidden; display: flex; align-items: center; margin: 10px 0; }
+        #case-marker-global { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: #ffd700; z-index: 10; box-shadow: 0 0 15px #ffd700; }
+        .case-scroller { display: flex; position: absolute; left: 0; transition: transform 6s cubic-bezier(0.1, 0, 0.1, 1); }
+        .case-item { min-width: 110px; height: 110px; margin: 5px; border: 2px solid #444; display: flex; align-items: center; justify-content: center; font-size: 30px; background: #222; border-radius: 10px; flex-direction: column; }
+        
+        #matchmaking-overlay { position: fixed; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        #notification-area { position: absolute; left: 20px; bottom: 380px; width: 300px; z-index: 1500; pointer-events: none; }
+        .miss-notif { background: rgba(255, 0, 85, 0.7); color: white; padding: 10px; margin-top: 5px; border-radius: 5px; animation: slideIn 0.3s forwards, fadeOut 1s 2s forwards; }
+        @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+        @keyframes fadeOut { to { opacity: 0; } }
+        #countdown-display { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 150px; color: #00ffff; text-shadow: 0 0 50px #00ffff; display: none; z-index: 9999; }
+        #life-counter { font-size: 24px; color: #ff0055; margin-top: 5px; }
+
+        .market-section { margin-bottom: 20px; padding: 10px; border: 1px solid #444; border-radius: 10px; }
+        .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .m-btn.small-btn { font-size: 14px; padding: 5px; margin-top: 5px; border-radius: 5px; width: auto; }
+        .mission-item, .inventory-item { background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 6px solid #ff0055; }
+        .claim-btn, .equip-btn { background: #00ffcc; color: #000; padding: 8px 15px; border-radius: 5px; cursor: none; font-weight: bold; margin-top: 10px; display: inline-block; }
+    </style>
+</head>
+<body onclick="checkPanelClose(event)">
+
+<div id="custom-cursor"></div>
+<div id="round-notif">RAUND 2</div>
+<div id="countdown-display">3</div>
+
+<!-- GİRİŞ EKRANI -->
+<div id="login-screen" style="position:fixed; width:100%; height:100%; background:#050510; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+    <h1 style="color:#00ffff; font-size:70px; text-shadow: 0 0 30px #00ffff;">MUSIC DASH</h1>
+    <input type="text" id="username-input" style="padding:15px; font-size:24px; border-radius:50px; border:2px solid #00ffff; background:#000; color:#fff; width:350px; text-align:center; outline:none;" placeholder="SAHNE ADINIZI YAZIN...">
+    <div class="m-btn" style="margin-top:30px; width:200px" onclick="submitName()">GİRİŞ YAP</div>
+</div>
+
+<!-- GUBIK GAMES KAYIT PANELİ -->
+<div id="register-panel">
+    <h1 style="color:#00ffff;">GUBIK GAMES</h1>
+    <p style="font-size:20px;">Global Chat'e mesaj göndermek için kayıt olmalısın!</p>
+    <div style="background:rgba(0,0,0,0.5); padding:20px; border-radius:10px; margin:20px 0;">
+        <input type="email" placeholder="E-Posta" style="width:80%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #444; background:#111; color:white;">
+        <input type="password" placeholder="Şifre" style="width:80%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #444; background:#111; color:white;">
+    </div>
+    <div style="color:#ff0055; margin-bottom:20px;">HATA: Sunucuya bağlanılamadı.</div>
+    <div class="m-btn" style="margin: 0 auto;" onclick="closeRegister()">KAPAT</div>
+</div>
+
+<div id="tutorial-overlay" style="position:fixed; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:8000; display:none; align-items:center; justify-content:center; text-align:center;">
+    <div style="max-width:600px">
+        <h1 style="color:#00ffff; font-size:40px">RİTME HAZIR MISIN?</h1>
+        <p style="font-size:22px; line-height:1.6">Sayıları takip et, zig-zag kaydır ve sakın durma!<br><span style="color:#ff0055">Yeni:</span> 10.000 Skora ulaştığında Gizemli Sandık kazanırsın!</p>
+        <div class="m-btn" onclick="closeTutorial()">BAŞLA!</div>
+    </div>
+</div>
+
+<div id="game-over-panel">
+    <h1 id="go-title" style="font-size:50px; color:#ff0055;">OYUN BİTTİ</h1>
+    <p id="go-stats" style="font-size:24px; color:#00ffff;"></p>
+    <div class="m-btn" style="margin: 0 auto; margin-top:20px;" onclick="closeGameOver()">MENÜYE DÖN</div>
+</div>
+
+<!-- GLOBAL CHAT -->
+<div id="global-chat">
+    <div style="padding:10px; background:linear-gradient(90deg, #ff0055, #880022); font-size:12px; font-weight:bold; text-align:center;">GLOBAL CHAT</div>
+    <div id="chat-messages"></div>
+    <div id="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Mesaj yaz...">
+        <button class="m-btn" style="width:60px; padding:5px; font-size:12px; margin:0;" onclick="sendChatMessage()">SEND</button>
+    </div>
+</div>
+
+<div id="matchmaking-overlay">
+    <h1 id="mm-status" style="color:#00ffff; font-size:50px">Bağlanılıyor...</h1>
+    <p id="mm-sub" style="font-size:20px"></p>
+    <div id="vote-section" style="display:none; margin-top:30px; text-align:center;">
+        <h2 style="color:#ffd700">Şarkı Oylaması</h2>
+        <div id="vote-buttons" style="display:flex; gap:10px; justify-content:center;"></div>
+    </div>
+</div>
+
+<div id="notification-area"></div>
+
+<div id="currency-area">
+    <div class="curr-box">NEO: <span id="neo-val">100</span></div>
+    <div class="curr-box" style="color:#00ffff; border-color:#00ffff">KÜRE: <span id="sphere-val">0</span></div>
+</div>
+
+<div id="main-menu">
+    <div class="menu-title">MUSIC DASH</div>
+    <div id="rank-card">
+        <div id="p-name-tag" style="color:#00ffcc; font-size:20px">OYUNCU</div>
+        <div id="rank-name">BRONZE 5</div>
+        <div style="font-size:12px; margin-bottom:5px">XP: <span id="xp-val-display">0</span> / <span id="xp-needed-display">500</span></div>
+        <div class="rank-bar-bg" style="width:180px; height:10px; background:#222; border-radius:5px;"><div id="rank-bar-fill" style="height:100%; background:#00ffff; width:0%"></div></div>
+    </div>
+    <div class="menu-btns">
+        <div class="m-btn" onclick="toggleSongSelect(event)">OYNA</div>
+        <div class="m-btn" onclick="toggleBattlePass(event)">BATTLE PASS</div>
+        <div class="m-btn" onclick="toggleInventory(event)">ENVANTER</div>
+        <div class="m-btn" onclick="toggleMissions(event)">GÖREVLER</div>
+        <div class="m-btn" onclick="startOnline()">ONLINE</div>
+        <div class="m-btn" onclick="toggleMarket(event)">PAZAR</div>
+        <div class="m-btn" onclick="toggleSettings(event)">AYARLAR</div>
+    </div>
+</div>
+
+<div id="song-select-panel" class="game-panel">
+    <h2 style="color:#00ffff">ŞARKI SEÇ</h2>
+    <div class="inventory-item" onclick="selectSong(1)">
+        <b>1. Varsayılan</b><br>Zorluk: 3/10 | 6 Raund
+    </div>
+    <div id="song2-card" class="inventory-item" style="border-color:#444; opacity: 0.5;">
+        <b>2. Demons in My Soul</b><br><small>BATTLE PASS LEVEL 5 GEREKLİ</small>
+    </div>
+</div>
+
+<div id="bp-panel" class="game-panel">
+    <h2 style="color:#ffd700">BATTLE PASS</h2>
+    <div style="font-size:14px; margin-bottom:10px">BP XP: <span id="bp-xp-val">0</span> / <span id="bp-xp-needed">1000</span></div>
+    <div id="bp-list"></div>
+</div>
+
+<div id="missions-panel" class="game-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="color:#00ffff; margin:0">GÖREVLER</h2>
+        <div class="claim-btn" style="margin:0; background:#ffd700" onclick="claimAllMissions()">HEPSİNİ AL</div>
+    </div>
+    <hr style="border:1px solid #333; margin:15px 0">
+    <div id="mission-list"></div>
+</div>
+
+<div id="inventory-panel" class="game-panel">
+    <h2 style="color:#00ffff">ENVANTER</h2>
+    <div id="inventory-list"></div>
+</div>
+
+<div id="market-panel" class="game-panel">
+    <h2 style="color:#ffd700">NEO PAZAR</h2>
+    <div class="market-section">
+        <h3>ÖZEL İTEMLER</h3>
+        <div class="mission-item" style="border-color:#ffd700">
+            <p>KIRMIZI SKIN SETİ</p><p style="color:#ffd700">2000 NEO</p>
+            <div class="m-btn small-btn" onclick="buyRedSkin()">SATIN AL</div>
+        </div>
+    </div>
+    <div class="market-section">
+        <h3>SANDIKLAR</h3>
+        <div class="mission-item" style="border-color:#3e2723">
+            <p>TAHTA SANDIK (200 NEO)</p>
+            <div class="m-grid">
+                <div>1 Adet (200) <div class="m-btn small-btn" onclick="openCrate('wood', 1)">AÇ</div></div>
+                <div>10 Adet (2000) <div class="m-btn small-btn" onclick="openCrate('wood', 10)">AÇ</div></div>
+            </div>
+        </div>
+        <div class="mission-item" style="border-color:#757575">
+            <p>DEMİR SANDIK (500 NEO)</p>
+            <div class="m-grid">
+                <div>1 Adet (500) <div class="m-btn small-btn" onclick="openCrate('iron', 1)">AÇ</div></div>
+                <div>10 Adet (10000) <div class="m-btn small-btn" onclick="openCrate('iron', 10)">AÇ</div></div>
+            </div>
+        </div>
+        <div class="mission-item" style="border-color:#00ffff">
+            <p>ELMAS SANDIK (1500 NEO)</p>
+            <div class="m-grid">
+                <div>1 Adet (1500) <div class="m-btn small-btn" onclick="openCrate('diamond', 1)">AÇ</div></div>
+                <div>10 Adet (30000) <div class="m-btn small-btn" onclick="openCrate('diamond', 10)">AÇ</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="settings-panel" class="game-panel">
+    <h3>AYARLAR</h3>
+    <label><input type="radio" name="ctrl" value="mouse" checked onchange="setCtrl('mouse')"> MOUSE MODU</label><br><br>
+    <label><input type="radio" name="ctrl" value="touch" onchange="setCtrl('touch')"> DOKUNMATİK MOD</label>
+</div>
+
+<div id="crate-overlay">
+    <h1 id="crate-title" style="color:#ffd700; margin-bottom:20px;">SANDIK AÇILIYOR...</h1>
+    <div id="case-grid" style="display:flex; flex-direction:column; align-items:center;"></div>
+    <div id="loot-card" style="display:none; text-align:center; margin-top:30px; padding:30px; border:4px solid #fff; border-radius:20px; background:#111;" onclick="collectLoot()">
+        <h3 id="loot-rarity"></h3><h1 id="loot-amount" style="font-size:60px"></h1><p>ENVANTERE EKLE</p>
+    </div>
+</div>
+
+<div id="vs-bar-container"><div id="vs-bar-blue"></div></div>
+<div id="online-hud" style="display:none; position:absolute; top:0; width:100%; justify-content:space-between; padding:30px; box-sizing:border-box; z-index:1100">
+    <div id="p1-info" style="color:#00aaff"><span id="p1-name-ui">BİZ</span> (<span id="p1-rank-ui">RANK</span>): <span id="p1-score">0</span></div>
+    <div id="p2-info" style="color:#ff0055"><span id="p2-name-ui">RAKİP</span> (<span id="p2-rank-ui">RANK</span>): <span id="p2-score">0</span></div>
+</div>
+<div id="ui">
+    <div class="score">SKOR: <span id="score-val">0</span> / <span id="max-score-display">10000</span></div>
+    <div id="life-counter">CAN: ❤️❤️❤️</div>
+</div>
+<canvas id="trail-canvas"></canvas>
+<div id="game-container"></div>
+
+<audio id="bgMusic" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" type="audio/mpeg"></audio>
+
+<script>
+    const container = document.getElementById('game-container');
+    const scoreVal = document.getElementById('score-val');
+    const music = document.getElementById('bgMusic');
+    const tCanvas = document.getElementById('trail-canvas');
+    const tCtx = tCanvas.getContext('2d');
+    const dotCursor = document.getElementById('custom-cursor');
+    const vsBarBlue = document.getElementById('vs-bar-blue');
+    const loginScreen = document.getElementById('login-screen');
+    const mainMenu = document.getElementById('main-menu');
+    const mmOverlay = document.getElementById('matchmaking-overlay');
+    const lifeDisplay = document.getElementById('life-counter');
+    const currArea = document.getElementById('currency-area');
+    const goPanel = document.getElementById('game-over-panel');
+    const chatBox = document.getElementById('chat-messages');
+
+    const RANKS = ["Bronze 5", "Bronze 4", "Bronze 3", "Bronze 2", "Bronze 1", "Demir 5", "Demir 4", "Demir 3", "Demir 2", "Demir 1", "Elmas 6", "Elmas 5", "Elmas 4", "Elmas 3", "Elmas 2", "Elmas 1", "Jilet 9", "Jilet 8", "Jilet 7", "Jilet 6", "Jilet 5", "Jilet 4", "Jilet 3", "Jilet 2", "Jilet 1"];
+    const RAKIP_ISIMLERI = [
+        "ritim_canavarı", "ahmet55pro", "jilet_gibi", "efsane_dash", "melis_ritim", "pro_gamer", "gece_mavisi", "ritim_lordu", "dash_ustası", "seri_mouse", "hizli_tik", "pro_dash_tr", "tek_tik_can", "ritim_avcısı", "gizemli_elmas", "jilet_keskin", "dash_delisi", "efsane_ritimci", "pro_player_01", "mouse_master", "ritim_gunu", "dash_firtina", "jilet_hizi", "seri_katil_ritim", "pro_gaming_turk", "dash_krali",
+        "sessiz_dash", "mavi_neon", "firtina_vurus", "kral_ritim", "seri_parmak", "pro_dash_06", "kaos_ritmi", "elmas_vurus", "jilet_power", "dash_canavari", "efsane_vurus", "ritim_firtinasi", "pro_gamer_tr", "hizli_ritimci", "tek_vurus_kral", "dash_profili", "ritim_ustasi_x", "neon_vurus", "jilet_gamer", "seri_dash_pro", "efsane_oyuncu", "ritim_mekani", "dash_efsanesi", "pro_vurus_tr", "hizli_mouse_01", "kral_vurus_dash"
+    ];
+    
+    // 500+ Türde Mesaj Üretecek Akıllı Chat Sistemi
+    const CHAT_TEMPLATES = [
+        "{msg}", "{msg} @{target}", "Beyler {msg}", "{target} {msg}?", "Valla {msg}", "Hadi {msg}!", "Olm {msg}", "{msg} valla", "Lan {msg}"
+    ];
+    const BOT_CHAT_MSG = [
+        "şarkı 2 çok zor ya", "10k skor yaptım sonunda!", "Gizemli sandıktan efsanevi çıktı inanamıyorum", "Rank atlamak çok zorlaştı", "Pazardaki kırmızı skin çok havalı duruyor", "Selam beyler", "Ritim kaçırınca can gidiyor dikkat edin", "Online maçta beni yenecek var mı?", "Jilet 1 olan var mı aranızda?", "Gubik Games efsane oyun yapmış", "Battle pass ödülleri çok iyi", "Sliderlar bazen kaçıyor ya", "Demons in My Soul şarkısı efsane", "Az önce 50k yaptım", "Kasa açtım yine çöp çıktı", "Efsanevi oranları çok düşük", "Küre ne işe yarıyor bilen var mı?", "Mouse hassasiyeti çok önemli", "Zigzag sliderlar beni bitirdi", "Yeni skin ne zaman gelir?", "Oyunun teması çok hoşuma gitti", "Rankım jilet oldu sonunda", "Demir elodan çıkamıyorum ya", "Ritim tutturmak çok keyifli", "Gubik Games helal olsun", "Dün gece 5 saat dash kastım", "Efsanevi çıkaran var mı?", "Pazarda indirim olur mu?", "Rank atladıkça rakipler güçleniyor", "Herkes burada mı?"
+    ];
+
+    let pData = { username: "", xp: 0, rankIdx: 0, neo: 100, sphere: 0, inventory: ["Varsayılan"], mysteryCrates: 0, equippedSkin: "Varsayılan", control: 'mouse', lives: 3, bpTier: 0, bpXP: 0, claimedBP: [], unlockedSongs: [1] };
+    let missions = [];
+    const bpRewards = [{ t: 1, xp: 10, neo: 10 }, { t: 2, xp: 100, neo: 100 }, { t: 3, xp: 1000, neo: 500 }, { t: 4, neo: 1000 }, { t: 5, song: "Demons in My Soul" }, { t: 6, xp: 10 }, { t: 7, xp: 20 }, { t: 8, neo: 100 }, { t: 9, neo: 300 }, { t: 10, neo: 5000 }, { t: 11, xp: 5 }, { t: 12, xp: 5 }, { t: 13, xp: 5 }, { t: 14, xp: 10 }, { t: 15, neo: 1000 }, { t: 16, xp: 4800 }, { t: 17, neo: 5 }, { t: 18, neo: 1 }, { t: 19, neo: 5 }, { t: 20, xp: 3000, neo: 3000 }];
+
+    let sessionXP = 0; let sessionNeo = 0;
+    let opponentData = { username: "Rakip", rank: "", score: 0, lives: 3 };
+    let score = 0; let gameActive = false;
+    let mouse = { x: 0, y: 0 }; let trail = [];
+    let isMouseDown = false; let circleCounter = 1;
+    let isOnline = false; let trailColor = '#00ffff';
+    let currentRound = 1; let lootQueue = [];
+    let activeSong = 1; let maxScore = 10000;
+    let notifiedRounds = [];
+
+    function saveGame() { localStorage.setItem('md_pdata_v8', JSON.stringify(pData)); localStorage.setItem('md_missions_v8', JSON.stringify(missions)); }
+    function loadGame() { const d = localStorage.getItem('md_pdata_v8'); const m = localStorage.getItem('md_missions_v8'); if(d) pData = JSON.parse(d); if(m) missions = JSON.parse(m); else initMissions(); }
+    function initMissions() { missions = []; for(let i=1; i<=10; i++) { missions.push({ song: 1, goal: i*1000, xp: i*300, neo: i*300, done: false, claimed: false }); } for(let i=1; i<=20; i++) { missions.push({ goal: i*5000, xp: 1000 + (i*200), neo: 1000 + (i*250), done: false, claimed: false }); } }
+
+    function playPopSound(freq = 400) { try { const audioCtx = new (window.AudioContext || window.webkitAudioContext)(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.connect(gain); gain.connect(audioCtx.destination); osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime); gain.gain.setValueAtTime(0.5, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1); osc.start(); osc.stop(audioCtx.currentTime + 0.1); } catch(e) {} }
+
+    window.onload = () => { loadGame(); if(pData.username) { document.getElementById('p-name-tag').innerText = pData.username; loginScreen.style.display = 'none'; mainMenu.style.display = 'flex'; applyEquippedSkin(); updateProgression(); mainLoop(); startBotChat(); } };
+    function submitName() { const name = document.getElementById('username-input').value || "Oyuncu"; pData.username = name; localStorage.setItem('md_username', name); saveGame(); loginScreen.style.display = 'none'; document.getElementById('tutorial-overlay').style.display = 'flex'; startBotChat(); }
+    function closeTutorial() { document.getElementById('tutorial-overlay').style.display = 'none'; mainMenu.style.display = 'flex'; updateProgression(); mainLoop(); }
+
+    function startBotChat() {
+        setInterval(() => {
+            if(Math.random() > 0.4) { // Daha hızlı akış (Hız artırıldı)
+                const name = RAKIP_ISIMLERI[Math.floor(Math.random()*RAKIP_ISIMLERI.length)];
+                const target = RAKIP_ISIMLERI[Math.floor(Math.random()*RAKIP_ISIMLERI.length)];
+                const msg = BOT_CHAT_MSG[Math.floor(Math.random()*BOT_CHAT_MSG.length)];
+                const temp = CHAT_TEMPLATES[Math.floor(Math.random()*CHAT_TEMPLATES.length)];
+                
+                let finalMsg = temp.replace("{msg}", msg).replace("{target}", "@"+target);
+                
+                const div = document.createElement('div');
+                div.className = 'chat-line';
+                // Hitap ve Renklendirme
+                finalMsg = finalMsg.replace(/@\w+/g, (match) => `<span class="chat-mention">${match}</span>`);
+                div.innerHTML = `<span class="chat-bot-name">${name}:</span> ${finalMsg}`;
+                
+                chatBox.appendChild(div);
+                chatBox.scrollTop = chatBox.scrollHeight;
+                if(chatBox.childElementCount > 40) chatBox.removeChild(chatBox.firstChild);
+            }
+        }, 1800); // Sohbet hızı artırıldı
+    }
+    function sendChatMessage() { document.getElementById('register-panel').style.display = 'block'; }
+    function closeRegister() { document.getElementById('register-panel').style.display = 'none'; }
+
+    function closeAllPanels() { document.querySelectorAll('.game-panel').forEach(p => { p.classList.remove('active-panel'); p.classList.remove('active-panel-right'); }); document.getElementById('register-panel').style.display = 'none'; }
+    function checkPanelClose(e) { if(!e.target.closest('.game-panel') && !e.target.closest('.m-btn') && !e.target.closest('#register-panel')) { closeAllPanels(); } }
+    
+    function updateProgression() {
+        document.getElementById('rank-name').innerText = RANKS[pData.rankIdx] || "Efsane";
+        document.getElementById('neo-val').innerText = pData.neo;
+        document.getElementById('sphere-val').innerText = pData.sphere;
+        document.getElementById('p-name-tag').innerText = pData.username;
+        let xpNeeded = 500 + (pData.rankIdx * 500);
+        document.getElementById('xp-needed-display').innerText = xpNeeded;
+        document.getElementById('xp-val-display').innerText = pData.xp;
+        document.getElementById('rank-bar-fill').style.width = (pData.xp / xpNeeded * 100) + "%";
+        if(pData.xp >= xpNeeded && pData.rankIdx < RANKS.length - 1) { pData.xp -= xpNeeded; pData.rankIdx++; updateProgression(); }
+        let bpXPNeeded = 1000 + (pData.bpTier * 1000);
+        document.getElementById('bp-xp-val').innerText = pData.bpXP;
+        document.getElementById('bp-xp-needed').innerText = bpXPNeeded;
+        if(pData.bpXP >= bpXPNeeded && pData.bpTier < 20) { pData.bpXP -= bpXPNeeded; pData.bpTier++; updateProgression(); }
+        const s2Card = document.getElementById('song2-card');
+        if(pData.unlockedSongs.includes(2)) { s2Card.style.opacity = "1"; s2Card.style.borderColor = "#ff0055"; s2Card.innerHTML = "<b>2. Demons in My Soul</b><br>Zorluk: 5/10 | 25 Raund"; s2Card.onclick = () => selectSong(2); }
+        renderMissions(); renderInventory(); renderBP(); saveGame();
+    }
+
+    function renderBP() {
+        const list = document.getElementById('bp-list'); list.innerHTML = "";
+        bpRewards.slice(0, 20).forEach((r, idx) => {
+            let tier = idx + 1; let locked = pData.bpTier < tier; let claimed = pData.claimedBP.includes(tier);
+            list.innerHTML += `<div class="bp-item ${locked?'bp-locked':''} ${claimed?'bp-claimed':''}"><div><b>Level ${tier}</b><br><small>${r.xp||0} XP / ${r.neo||0} NEO ${r.song?'+ '+r.song:''}</small></div>${!locked && !claimed ? `<button class="claim-btn small-btn" onclick="claimBP(${tier})">AL</button>` : (claimed?'✓':'🔒')}</div>`;
+        });
+    }
+
+    function claimBP(tier) { if(pData.bpTier >= tier && !pData.claimedBP.includes(tier)) { const r = bpRewards[tier-1]; if(r.xp) pData.xp += r.xp; if(r.neo) pData.neo += r.neo; if(r.song) pData.unlockedSongs.push(2); pData.claimedBP.push(tier); updateProgression(); } }
+    function selectSong(id) { activeSong = id; maxScore = (id === 1) ? 10000 : 100000; document.getElementById('max-score-display').innerText = maxScore; music.src = (id === 1) ? "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" : "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"; showPlay(); }
+    function toggleMissions(e) { e.stopPropagation(); const p = document.getElementById('missions-panel'); const isOpen = p.classList.contains('active-panel'); closeAllPanels(); if(!isOpen) p.classList.add('active-panel'); }
+    function toggleMarket(e) { e.stopPropagation(); const p = document.getElementById('market-panel'); const isOpen = p.classList.contains('active-panel-right'); closeAllPanels(); if(!isOpen) p.classList.add('active-panel-right'); }
+    function toggleSettings(e) { e.stopPropagation(); const p = document.getElementById('settings-panel'); const isOpen = p.classList.contains('active-panel-right'); closeAllPanels(); if(!isOpen) p.classList.add('active-panel-right'); }
+    function toggleInventory(e) { e.stopPropagation(); const p = document.getElementById('inventory-panel'); const isOpen = p.classList.contains('active-panel'); closeAllPanels(); if(!isOpen) p.classList.add('active-panel'); renderInventory(); }
+    function toggleBattlePass(e) { e.stopPropagation(); const p = document.getElementById('bp-panel'); const isOpen = p.classList.contains('active-panel'); closeAllPanels(); if(!isOpen) p.classList.add('active-panel'); renderBP(); }
+    function toggleSongSelect(e) { e.stopPropagation(); const p = document.getElementById('song-select-panel'); const isOpen = p.classList.contains('active-panel-right'); closeAllPanels(); if(!isOpen) p.classList.add('active-panel-right'); }
+
+    function claimMission(e, idx) { if(e) e.stopPropagation(); if(missions[idx].done && !missions[idx].claimed) { pData.xp += missions[idx].xp; pData.neo += missions[idx].neo; missions[idx].claimed = true; updateProgression(); } }
+    function claimAllMissions() { missions.forEach((m, idx) => { if(m.done && !m.claimed) { claimMission(null, idx); } }); }
+    function renderInventory() { const list = document.getElementById('inventory-list'); list.innerHTML = ""; pData.inventory.forEach(item => { let isEquipped = pData.equippedSkin === item; list.innerHTML += `<div class="inventory-item"><b>${item}</b><br><div class="equip-btn" onclick="equipItem('${item}')">${isEquipped?'CIKAR':'KUSAN'}</div></div>`; }); if(pData.mysteryCrates > 0) { list.innerHTML += `<div class="inventory-item" style="border-color:#ffd700"><b>GİZEMLİ SANDIK (${pData.mysteryCrates})</b><br><div class="equip-btn" style="background:#ffd700" onclick="openCrate('mystery', 1)">AÇ</div></div>`; } }
+    function equipItem(item) { if(pData.equippedSkin === item) { if(item === "Varsayılan") return; pData.equippedSkin = "Varsayılan"; } else { pData.equippedSkin = item; } applyEquippedSkin(); updateProgression(); }
+    function applyEquippedSkin() { trailColor = (pData.equippedSkin === "Kırmızı Skin") ? '#ff0000' : '#00ffff'; dotCursor.style.borderColor = trailColor; dotCursor.style.boxShadow = `0 0 15px ${trailColor}`; }
+
+    function showPlay() { closeAllPanels(); mainMenu.style.display = 'none'; currArea.style.display = 'none'; container.style.display = 'block'; document.getElementById('ui').style.display = 'block'; isOnline = false; startGame(); }
+
+    async function startOnline() {
+        closeAllPanels(); mainMenu.style.display = 'none'; currArea.style.display = 'none'; mmOverlay.style.display = 'flex';
+        const status = document.getElementById('mm-status'); const mmSub = document.getElementById('mm-sub');
+        status.innerText = "Bağlanılıyor..."; await sleep(1200); status.innerText = "Oyuncu Bulunuyor..."; await sleep(1500);
+        opponentData.username = RAKIP_ISIMLERI[Math.floor(Math.random()*RAKIP_ISIMLERI.length)];
+        opponentData.rank = RANKS[pData.rankIdx];
+        status.innerText = "Oyuncu Bulundu!"; mmSub.innerText = "Rakip: " + opponentData.username + " ("+opponentData.rank+")"; await sleep(1000);
+        const voteDiv = document.getElementById('vote-buttons'); voteDiv.innerHTML = "";
+        const btn1 = document.createElement('div'); btn1.className = "m-btn"; btn1.style.width="150px"; btn1.innerText = "Varsayılan"; btn1.onclick = () => castVote(1);
+        voteDiv.appendChild(btn1);
+        if(pData.unlockedSongs.includes(2)) { const btn2 = document.createElement('div'); btn2.className = "m-btn"; btn2.style.width="150px"; btn2.innerText = "Song 2"; btn2.onclick = () => castVote(2); voteDiv.appendChild(btn2); }
+        document.getElementById('vote-section').style.display = 'block';
+    }
+
+    async function castVote(sid) {
+        activeSong = sid; maxScore = (sid === 1) ? 10000 : 100000; document.getElementById('vote-section').style.display = 'none';
+        const mmSub = document.getElementById('mm-sub'); mmSub.innerText = opponentData.username + " oy veriyor..."; await sleep(1000); mmSub.innerText = "Şarkı Seçildi!";
+        mmOverlay.style.display = 'none'; container.style.display = 'block'; document.getElementById('ui').style.display = 'block'; document.getElementById('online-hud').style.display = 'flex'; document.getElementById('vs-bar-container').style.display = 'block';
+        document.getElementById('p1-name-ui').innerText = pData.username; document.getElementById('p1-rank-ui').innerText = RANKS[pData.rankIdx];
+        document.getElementById('p2-name-ui').innerText = opponentData.username; document.getElementById('p2-rank-ui').innerText = opponentData.rank;
+        const cd = document.getElementById('countdown-display'); cd.style.display = 'block'; for(let i=3; i>0; i--) { cd.innerText = i; await sleep(1000); } cd.style.display = 'none';
+        isOnline = true; opponentData.score = 0; opponentData.lives = 3; startGame();
+    }
+
+    window.addEventListener('mousedown', () => { isMouseDown = true; });
+    window.addEventListener('mouseup', () => { isMouseDown = false; });
+    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; dotCursor.style.left = mouse.x + 'px'; dotCursor.style.top = mouse.y + 'px'; trail.push({ x: mouse.x, y: mouse.y, life: 25 }); });
+
+    function drawTrail() { tCtx.clearRect(0, 0, tCanvas.width, tCanvas.height); if (trail.length < 2) return; tCtx.beginPath(); tCtx.lineWidth = 10; tCtx.lineCap = 'round'; tCtx.strokeStyle = trailColor; tCtx.shadowBlur = 15; tCtx.shadowColor = trailColor; for (let i = 0; i < trail.length - 1; i++) { tCtx.moveTo(trail[i].x, trail[i].y); tCtx.lineTo(trail[i+1].x, trail[i+1].y); trail[i].life--; } tCtx.stroke(); trail = trail.filter(t => t.life > 0); }
+
+    function startGame() { score = 0; sessionXP = 0; sessionNeo = 0; pData.lives = 3; gameActive = true; circleCounter = 1; currentRound = 1; notifiedRounds = []; updateLifeUI(); scoreVal.innerText = 0; music.play(); patternSequencer(); }
+
+    async function patternSequencer() {
+        if (!gameActive || score >= maxScore) return;
+        let raundLimit = (activeSong === 1) ? 6 : 25; let scoreStep = maxScore / raundLimit;
+        currentRound = Math.min(raundLimit, Math.floor(score / scoreStep) + 1);
+        if(!notifiedRounds.includes(currentRound)) { showRoundNotif("RAUND " + currentRound); notifiedRounds.push(currentRound); }
+        let tempo = (activeSong === 1) ? 600 : 300;
+        if(activeSong === 1) {
+            if(Math.random() < 0.2) { spawnSlider(Math.random()*(window.innerWidth-400)+200, Math.random()*(window.innerHeight-400)+200, Math.random()*(window.innerWidth-400)+200, Math.random()*(window.innerHeight-400)+200, true); await sleep(tempo * 2); }
+            else { for(let i=0; i<4; i++) { spawnCircle(Math.random()*(window.innerWidth-200)+100, Math.random()*(window.innerHeight-200)+100); await sleep(tempo); } }
+            if(currentRound > 2) { for(let i=0; i<6; i++) { spawnCircle(200+(i*50), 300 + Math.sin(i)*50); await sleep(tempo/2.8); } }
+        } else {
+            if(Math.random() < 0.4) { spawnSlider(Math.random()*(window.innerWidth-400)+200, Math.random()*(window.innerHeight-400)+200, Math.random()*(window.innerWidth-400)+200, Math.random()*(window.innerHeight-400)+200, true); await sleep(tempo * 1.5); }
+            else { for(let i=0; i<8; i++) { spawnCircle(Math.random()*(window.innerWidth-200)+100, Math.random()*(window.innerHeight-200)+100); await sleep(tempo); } }
+            for(let i=0; i<10; i++) { spawnCircle(Math.random()*window.innerWidth, Math.random()*window.innerHeight); await sleep(100); }
+        }
+        if(gameActive) patternSequencer(); 
+    }
+
+    function showRoundNotif(txt) { document.getElementById('round-notif').innerText = txt; document.getElementById('round-notif').style.display = "block"; setTimeout(()=>document.getElementById('round-notif').style.display="none", 1000); }
+
+    function spawnCircle(x, y) {
+        if (!gameActive) return;
+        const circle = document.createElement('div'); circle.className = 'circle'; 
+        circle.style.left = Math.min(window.innerWidth-50, Math.max(50, x)) + 'px'; circle.style.top = Math.min(window.innerHeight-50, Math.max(50, y)) + 'px'; 
+        circle.innerText = circleCounter++;
+        const approach = document.createElement('div'); approach.className = 'approach-circle'; circle.appendChild(approach); container.appendChild(circle);
+        let duration = (activeSong === 2) ? 500 : 900; let start = Date.now();
+        const anim = setInterval(() => {
+            let elapsed = Date.now() - start; let progress = elapsed / duration;
+            if (progress >= 1) { clearInterval(anim); if (circle.parentNode) { miss(pData.username); circle.remove(); } }
+            else { let size = 150 - (progress * 90); approach.style.width = size + 'px'; approach.style.height = size + 'px'; }
+            const dx = mouse.x - parseFloat(circle.style.left); const dy = mouse.y - parseFloat(circle.style.top);
+            if (isMouseDown && Math.sqrt(dx*dx + dy*dy) < 45) { playPopSound(); clearInterval(anim); hit(); circle.remove(); }
+        }, 10);
+    }
+
+    function spawnSlider(startX, startY, endX, endY, isZigZag = false) {
+        if (!gameActive) return;
+        const circle = document.createElement('div'); circle.className = 'circle'; if(activeSong === 2) circle.style.borderRadius = "10px";
+        circle.style.left = startX + 'px'; circle.style.top = startY + 'px'; circle.innerText = circleCounter++;
+        const track = document.createElement('div'); track.className = 'slider-track'; if(isZigZag || activeSong === 2) track.style.background = "repeating-linear-gradient(45deg, #00ffff, #00ffff 10px, #000 10px, #000 20px)";
+        const dist = Math.sqrt(Math.pow(endX-startX, 2) + Math.pow(endY-startY, 2)); const angle = Math.atan2(endY-startY, endX-startX) * 180 / Math.PI;
+        track.style.width = dist + 'px'; track.style.left = startX + 'px'; track.style.top = startY + 'px'; track.style.transform = `rotate(${angle}deg)`;
+        const target = document.createElement('div'); target.className = 'slider-end'; target.style.left = endX + 'px'; target.style.top = endY + 'px';
+        container.appendChild(track); container.appendChild(target); container.appendChild(circle);
+        let sliderValid = false;
+        const checkSlider = setInterval(() => {
+            const dxS = mouse.x - circle.offsetLeft; const dyS = mouse.y - circle.offsetTop;
+            let radius = (activeSong === 2) ? 120 : 50;
+            if (isMouseDown && Math.sqrt(dxS*dxS + dyS*dyS) < radius) {
+                sliderValid = true;
+                let p = Math.min(1, Math.max(0, (activeSong === 2 || isZigZag) ? ((mouse.x - startX) / (endX - startX) || 0) : 0));
+                if(activeSong === 2 || isZigZag) { circle.style.left = (startX + (endX - startX) * p) + 'px'; circle.style.top = (startY + (endY - startY) * p) + 'px'; }
+                else { circle.style.left = mouse.x + 'px'; circle.style.top = mouse.y + 'px'; }
+                if (Math.sqrt(Math.pow(parseFloat(circle.style.left)-endX, 2) + Math.pow(parseFloat(circle.style.top)-endY, 2)) < 45) { playPopSound(); clearInterval(checkSlider); hit(); circle.remove(); track.remove(); target.remove(); }
+            } else if (sliderValid && !isMouseDown) { clearInterval(checkSlider); miss(pData.username); circle.remove(); track.remove(); target.remove(); }
+        }, 20);
+        setTimeout(() => { if(circle.parentNode) { clearInterval(checkSlider); miss(pData.username); circle.remove(); track.remove(); target.remove(); } }, 3000);
+    }
+
+    function hit() { 
+        score += 150; 
+        let xpAdd = (activeSong === 1 ? 2 : 3); let neoAdd = 1;
+        pData.xp += xpAdd; pData.neo += neoAdd; pData.bpXP += 50; sessionXP += xpAdd; sessionNeo += neoAdd;
+        scoreVal.innerText = score; checkMissions(); updateUI(); 
+    }
+
+    function miss(name) {
+        const area = document.getElementById('notification-area'); const n = document.createElement('div'); n.className = 'miss-notif'; n.innerText = name + " kaçırdı!"; area.appendChild(n); setTimeout(() => n.remove(), 3000);
+        if(name === pData.username) { pData.lives--; updateLifeUI(); if(pData.lives <= 0) gameOver("ELENDİN!"); }
+        else { opponentData.lives--; if(opponentData.lives <= 0) gameOver("RAKİP ELENDİ, TEBRİKLER! KAZANDIN!"); }
+    }
+    function updateLifeUI() { let hearts = ""; for(let i=0; i<pData.lives; i++) hearts += "❤️"; lifeDisplay.innerText = "CAN: " + hearts; }
+    function checkMissions() { missions.forEach(m => { if(!m.done && score >= m.goal && (!m.song || m.song === activeSong)) m.done = true; }); renderMissions(); }
+    function updateUI() { if(isOnline) { document.getElementById('p1-score').innerText = score; document.getElementById('p2-score').innerText = opponentData.score; let total = score + opponentData.score; let p1Percent = total === 0 ? 50 : (score / total) * 100; vsBarBlue.style.width = p1Percent + "%"; if(total > 1000 && p1Percent <= 0) gameOver("RAKİP KAZANDI!"); } }
+
+    function gameOver(msg) {
+        gameActive = false; music.pause(); music.currentTime = 0;
+        if(score >= 10000 && activeSong === 1) { pData.mysteryCrates++; }
+        document.getElementById('go-title').innerText = msg;
+        document.getElementById('go-stats').innerHTML = `Kazanılan XP: ${sessionXP}<br>Kazanılan NEO: ${sessionNeo}<br>Toplam Skor: ${score}`;
+        goPanel.style.display = 'block';
+    }
+
+    function closeGameOver() { goPanel.style.display = 'none'; container.innerHTML = ""; container.style.display = 'none'; currArea.style.display = 'flex'; document.getElementById('ui').style.display = 'none'; document.getElementById('online-hud').style.display = 'none'; document.getElementById('vs-bar-container').style.display = 'none'; mainMenu.style.display = 'flex'; updateProgression(); }
+
+    function mainLoop() { 
+        drawTrail(); 
+        if (gameActive) { 
+            if(isOnline) { 
+                const aiBase = 0.2 + (pData.rankIdx * 0.1); 
+                if(Math.random() < aiBase) { opponentData.score += Math.floor(Math.random() * (50 + pData.rankIdx * 15)); } 
+                if(Math.random() < (0.0018 / (pData.rankIdx + 1))) { miss(opponentData.username); } 
+            } 
+            updateUI(); 
+        } 
+        requestAnimationFrame(mainLoop); 
+    }
+
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+    tCanvas.width = window.innerWidth; tCanvas.height = window.innerHeight;
+
+    function renderMissions() { const list = document.getElementById('mission-list'); list.innerHTML = ""; missions.forEach((m, idx) => { let status = m.claimed ? "ALINDI" : (m.done ? `<div class="claim-btn" onclick="claimMission(event, ${idx})">AL</div>` : "..."); list.innerHTML += `<div class="mission-item"><b>${m.goal} SKOR ${m.song?'(S1)':''}</b><br>${m.xp} XP / ${m.neo} NEO<br>${status}</div>`; }); }
+    function buyRedSkin() { if(pData.neo >= 2000 && !pData.inventory.includes("Kırmızı Skin")) { pData.neo -= 2000; pData.inventory.push("Kırmızı Skin"); updateProgression(); } }
+
+    function openCrate(type, count) {
+        let price = (type === 'wood' ? 200 : (type === 'iron' ? 500 : 1500));
+        if(type === 'mystery') price = 0;
+        let totalPrice = (count === 10) ? (type === 'wood' ? 2000 : price * 10) : price;
+        if(pData.neo < totalPrice && type !== 'mystery') return alert("Yetersiz Neo!");
+        if(type === 'mystery') pData.mysteryCrates--; else pData.neo -= totalPrice;
+        updateProgression(); closeAllPanels();
+        lootQueue = []; for(let i=0; i<count; i++) {
+            let roll = Math.random() * 100; let rarity, color, amt, rType;
+            let legP = (type==='wood'?0.1:(type==='iron'?1:(type==='diamond'?5:20)));
+            let enderP = (type==='wood'?5:(type==='iron'?15:(type==='diamond'?25:40)));
+            if(roll < legP) { rarity = "EFSANEVİ"; color = "#ff0000"; amt = 400; } else if(roll < (legP + enderP)) { rarity = "ENDER"; color = "#a020f0"; amt = 40; } else { rarity = "SIRADAN"; color = "#00ff00"; amt = 10; }
+            rType = (Math.random() > 0.5 ? "XP" : "NEO"); lootQueue.push({ rarity, color, amt, rType });
+        }
+        const grid = document.getElementById('case-grid'); grid.innerHTML = ""; document.getElementById('crate-overlay').style.display = 'flex'; document.getElementById('loot-card').style.display = 'none';
+        for(let j=0; j<count; j++) {
+            const wrapper = document.createElement('div'); wrapper.className = 'case-wrapper'; wrapper.innerHTML = `<div id="case-marker-global"></div><div class="case-scroller" id="scroller-${j}"></div>`;
+            grid.appendChild(wrapper); const scroller = document.getElementById(`scroller-${j}`);
+            for(let i=0; i<50; i++) {
+                let item = (i === 45) ? lootQueue[j] : { color: "#444", txt: "📦" };
+                const div = document.createElement('div'); div.className = 'case-item'; div.style.borderColor = item.color; div.innerHTML = `<span>${item.txt || "📦"}</span>`;
+                scroller.appendChild(div);
+            }
+            setTimeout(() => { scroller.style.transform = `translateX(${-(45*120)+(Math.random()*80)}px)`; }, 100);
+        }
+        setTimeout(() => { playPopSound(200); showLootResults(); }, 6200);
+    }
+    function showLootResults() { const card = document.getElementById('loot-card'); card.style.display = 'block'; card.style.borderColor = "#ffd700"; document.getElementById('loot-rarity').innerText = "KAZANÇ"; let tX=0, tN=0; lootQueue.forEach(l=>{if(l.rType==="XP")tX+=l.amt;else tN+=l.amt;}); document.getElementById('loot-amount').innerText = tX+" XP & "+tN+" NEO"; }
+    function collectLoot() { lootQueue.forEach(l=>{if(l.rType==="XP")pData.xp+=l.amt;else pData.neo+=l.amt;}); document.getElementById('crate-overlay').style.display='none'; updateProgression(); }
+    function setCtrl(v) { pData.control = v; saveGame(); }
+</script>
+</body>
+</html>
